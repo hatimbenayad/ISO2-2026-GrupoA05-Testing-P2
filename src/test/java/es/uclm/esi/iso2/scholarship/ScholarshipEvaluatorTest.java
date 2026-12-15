@@ -156,4 +156,105 @@ class ScholarshipEvaluatorTest {
                 () -> assertEquals("Inclusion Scholarship", ScholarshipCategory.INCLUSION.getDisplayName()),
                 () -> assertEquals("No Scholarship", ScholarshipCategory.NONE.getDisplayName()));
     }
+
+    @ParameterizedTest(name = "{0}: ({1}, {2}, {3}, {4}, {5}) -> {6}")
+    @CsvSource({
+        "PW01, 5.5, 40000, 80.0, 50.0, 1, INCLUSION",
+        "PW02, 5.5, 17000, 20.0, 10.0, 4, NONE",
+        "PW03, 9.0, 17000, 80.0, 10.0, 1, EXCELLENCE",
+        "PW04, 7.5, 25000, 80.0, 50.0, 4, INCLUSION",
+        "PW05, 7.5, 40000, 20.0, 10.0, 1, NONE",
+        "PW06, 3.0, 17000, 20.0, 50.0, 1, NONE",
+        "PW07, 9.0, 25000, 20.0, 10.0, 1, EXCELLENCE",
+        "PW08, 9.0, 10000, 20.0, 50.0, 4, EXCELLENCE",
+        "PW09, 9.0, 40000, 20.0, 50.0, 4, INCLUSION",
+        "PW10, 3.0, 10000, 80.0, 10.0, 1, NONE",
+        "PW11, 3.0, 25000, 80.0, 50.0, 4, NONE",
+        "PW12, 7.5, 17000, 20.0, 50.0, 1, INCLUSION",
+        "PW13, 5.5, 10000, 20.0, 10.0, 4, LARGE_FAMILY",
+        "PW14, 7.5, 10000, 20.0, 10.0, 1, NONE",
+        "PW15, 5.5, 25000, 20.0, 10.0, 4, NONE",
+        "PW16, 3.0, 40000, 20.0, 50.0, 4, NONE"
+    })
+    @DisplayName("PW01–PW16: PICT pairwise positive vectors (§7.1)")
+    void pairwisePositiveVectors(
+            String id,
+            double gpa,
+            BigDecimal familyIncome,
+            double campusDistanceKm,
+            double disabilityPercentage,
+            int numberOfSiblings,
+            ScholarshipCategory expected) {
+        StudentProfile profile = new StudentProfile(
+                gpa, familyIncome, campusDistanceKm, disabilityPercentage, numberOfSiblings);
+        assertEquals(expected, evaluator.evaluate(profile));
+    }
+
+    @ParameterizedTest(name = "{0}: invalid ({1}, {2}, {3}, {4}, {5}) -> {6}")
+    @CsvSource(
+            nullValues = "NULL",
+            value = {
+                "PW17, 7.5, NULL, 20.0, 50.0, 1, familyIncome",
+                "PW18, 3.0, NULL, 80.0, 10.0, 4, familyIncome",
+                "PW19, NaN, 40000, 20.0, 10.0, 1, gpa",
+                "PW20, 5.5, 25000, NaN, 50.0, 4, campusDistanceKm",
+                "PW21, 7.5, 40000, 80.0, 101.0, 4, disabilityPercentage",
+                "PW22, 5.5, 17000, 80.0, -1.0, 1, disabilityPercentage",
+                "PW23, 9.0, -1000, 80.0, 50.0, 1, familyIncome",
+                "PW24, 7.5, 25000, 20.0, 10.0, -1, numberOfSiblings",
+                "PW25, -1.0, 10000, 20.0, 10.0, 1, gpa",
+                "PW26, 3.0, 10000, 80.0, 50.0, -1, numberOfSiblings",
+                "PW27, 3.0, -1000, 20.0, 10.0, 4, familyIncome",
+                "PW28, -1.0, 25000, 80.0, 50.0, 1, gpa",
+                "PW29, 5.5, 40000, 20.0, 10.0, -1, numberOfSiblings",
+                "PW30, 11.0, 17000, 20.0, 10.0, 4, gpa",
+                "PW31, 5.5, 10000, 80.0, NaN, 4, disabilityPercentage",
+                "PW32, 3.0, 25000, 20.0, NaN, 1, disabilityPercentage",
+                "PW33, 9.0, 40000, 20.0, -1.0, 4, disabilityPercentage",
+                "PW34, 7.5, 17000, 20.0, 50.0, -1, numberOfSiblings",
+                "PW35, 3.0, 40000, 20.0, 101.0, 1, disabilityPercentage",
+                "PW36, 5.5, -1000, 80.0, 10.0, 1, familyIncome",
+                "PW37, 3.0, 17000, 20.0, 101.0, 1, disabilityPercentage",
+                "PW38, 7.5, 10000, 20.0, -1.0, 1, disabilityPercentage",
+                "PW39, 9.0, 17000, 80.0, 10.0, -1, numberOfSiblings",
+                "PW40, -1.0, 40000, 20.0, 50.0, 4, gpa",
+                "PW41, 9.0, 25000, 80.0, 101.0, 1, disabilityPercentage",
+                "PW42, NaN, 25000, 80.0, 50.0, 4, gpa",
+                "PW43, 9.0, 10000, 80.0, 101.0, 1, disabilityPercentage",
+                "PW44, -1.0, 17000, 80.0, 10.0, 1, gpa",
+                "PW45, 9.0, 17000, NaN, 10.0, 1, campusDistanceKm",
+                "PW46, 11.0, 25000, 80.0, 50.0, 1, gpa",
+                "PW47, NaN, 17000, 80.0, 10.0, 1, gpa",
+                "PW48, 5.5, 17000, -5.0, 10.0, 4, campusDistanceKm",
+                "PW49, 11.0, 10000, 80.0, 50.0, 1, gpa",
+                "PW50, 3.0, 10000, NaN, 50.0, 4, campusDistanceKm",
+                "PW51, NaN, 10000, 20.0, 50.0, 1, gpa",
+                "PW52, 9.0, 40000, 20.0, NaN, 1, disabilityPercentage",
+                "PW53, 7.5, 40000, NaN, 50.0, 4, campusDistanceKm",
+                "PW54, 5.5, NULL, 80.0, 50.0, 1, familyIncome",
+                "PW55, 3.0, 10000, -5.0, 50.0, 1, campusDistanceKm",
+                "PW56, 7.5, 17000, 20.0, NaN, 4, disabilityPercentage",
+                "PW57, 11.0, 40000, 20.0, 50.0, 4, gpa",
+                "PW58, 7.5, -1000, 20.0, 50.0, 4, familyIncome",
+                "PW59, 5.5, 10000, 20.0, 101.0, 1, disabilityPercentage",
+                "PW60, 9.0, 25000, -5.0, 10.0, 4, campusDistanceKm",
+                "PW61, 3.0, 25000, 80.0, -1.0, 1, disabilityPercentage",
+                "PW62, 7.5, 40000, -5.0, 50.0, 1, campusDistanceKm",
+                "PW63, 9.0, NULL, 80.0, 50.0, 4, familyIncome"
+            })
+    @DisplayName("PW17–PW63: PICT pairwise negative vectors (§7.2)")
+    void pairwiseNegativeVectors(
+            String id,
+            double gpa,
+            BigDecimal familyIncome,
+            double campusDistanceKm,
+            double disabilityPercentage,
+            int numberOfSiblings,
+            String expectedField) {
+        InvalidStudentProfileException ex = assertThrows(
+                InvalidStudentProfileException.class,
+                () -> new StudentProfile(
+                        gpa, familyIncome, campusDistanceKm, disabilityPercentage, numberOfSiblings));
+        assertTrue(ex.getMessage().contains(expectedField));
+    }
 }

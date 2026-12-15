@@ -147,6 +147,62 @@ class StudentProfileTest {
                 id);
     }
 
+    // ------------------------------------------------------------------ §6 Each-choice
+
+    /**
+     * Runs one each-choice row: an expected value in upper case is a {@link ScholarshipCategory},
+     * otherwise it is the field that {@link InvalidStudentProfileException} must name first.
+     */
+    private void assertEachChoice(String id, double gpa, BigDecimal familyIncome, double campusDistanceKm,
+                                  double disabilityPercentage, int numberOfSiblings, String expected) {
+        if (Character.isUpperCase(expected.charAt(0))) {
+            assertEquals(ScholarshipCategory.valueOf(expected),
+                    evaluate(gpa, familyIncome, campusDistanceKm, disabilityPercentage, numberOfSiblings), id);
+        } else {
+            assertRejected(gpa, familyIncome, campusDistanceKm, disabilityPercentage, numberOfSiblings, expected);
+        }
+    }
+
+    @ParameterizedTest(name = "{0}: ({1}, {2}, {3}, {4}, {5}) -> {6}")
+    @CsvSource(nullValues = "NULL", value = {
+        "EC01, -1.0, NULL, -5.0, -1.0, -1, gpa",
+        "EC02, 3.0, -1000, 20.0, 10.0, 1, familyIncome",
+        "EC03, 5.5, 10000, 80.0, 50.0, 4, INCLUSION",
+        "EC04, 7.5, 17000, NaN, 101.0, -1, campusDistanceKm",
+        "EC05, 9.0, 25000, 20.0, NaN, 1, disabilityPercentage",
+        "EC06, 11.0, 40000, 80.0, 10.0, 4, gpa",
+        "EC07, NaN, 10000, 20.0, 50.0, 1, gpa"
+    })
+    @DisplayName("EC01–EC07: minimal each-choice suite, only the first invalid field is observed (§6.1)")
+    void eachChoiceMinimal(String id, double gpa, BigDecimal familyIncome, double campusDistanceKm,
+                           double disabilityPercentage, int numberOfSiblings, String expected) {
+        assertEachChoice(id, gpa, familyIncome, campusDistanceKm, disabilityPercentage, numberOfSiblings, expected);
+    }
+
+    @ParameterizedTest(name = "{0}: ({1}, {2}, {3}, {4}, {5}) -> {6}")
+    @CsvSource(nullValues = "NULL", value = {
+        "ER01, 3.0, 10000, 20.0, 10.0, 1, NONE",
+        "ER02, 5.5, 17000, 80.0, 50.0, 4, INCLUSION",
+        "ER03, 7.5, 25000, 20.0, 10.0, 4, NONE",
+        "ER04, 9.0, 40000, 80.0, 50.0, 1, INCLUSION",
+        "ER05, -1.0, 10000, 20.0, 10.0, 1, gpa",
+        "ER06, 11.0, 10000, 20.0, 10.0, 1, gpa",
+        "ER07, NaN, 10000, 20.0, 10.0, 1, gpa",
+        "ER08, 3.0, NULL, 20.0, 10.0, 1, familyIncome",
+        "ER09, 3.0, -1000, 20.0, 10.0, 1, familyIncome",
+        "ER10, 3.0, 10000, -5.0, 10.0, 1, campusDistanceKm",
+        "ER11, 3.0, 10000, NaN, 10.0, 1, campusDistanceKm",
+        "ER12, 3.0, 10000, 20.0, -1.0, 1, disabilityPercentage",
+        "ER13, 3.0, 10000, 20.0, 101.0, 1, disabilityPercentage",
+        "ER14, 3.0, 10000, 20.0, NaN, 1, disabilityPercentage",
+        "ER15, 3.0, 10000, 20.0, 10.0, -1, numberOfSiblings"
+    })
+    @DisplayName("ER01–ER15: each-choice with every invalid value isolated among valid ones (§6.2)")
+    void eachChoiceIsolatedInvalids(String id, double gpa, BigDecimal familyIncome, double campusDistanceKm,
+                                    double disabilityPercentage, int numberOfSiblings, String expected) {
+        assertEachChoice(id, gpa, familyIncome, campusDistanceKm, disabilityPercentage, numberOfSiblings, expected);
+    }
+
     // ------------------------------------------------------------------ edge behaviours of §10.3
 
     @Test
